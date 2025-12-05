@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistemas Mecatrónicos e IA - Detección de Fallas en Motores Trifásicos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        .slide { display: none; }
+        .slide.active { display: flex; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .gradient-bg { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%); }
+        .glass { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body class="bg-slate-900 min-h-screen flex flex-col">
+    
+    <!-- Header -->
+    <header class="bg-slate-800/80 backdrop-blur-sm px-6 py-3 flex items-center justify-between border-b border-slate-700">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-gradient-to-br from-cyan-400 to-blue-600 rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            <span class="font-semibold text-slate-200 text-sm hidden md:block">Sistemas Mecatrónicos e IA</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <div id="dots" class="flex items-center gap-1"></div>
+            <span id="counter" class="text-sm text-slate-400 bg-slate-700/50 px-3 py-1 rounded-full">1 / 28</span>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-3 md:p-6 overflow-hidden">
+        <div class="bg-slate-800 rounded-2xl shadow-2xl h-full max-w-6xl mx-auto overflow-hidden border border-slate-700">
+            
+            <!-- SLIDE 0: PORTADA -->
+            <div class="slide active flex-col items-center justify-center h-full text-center px-8 py-8 gradient-bg fade-in" data-slide="0">
+                <div class="mb-4">
+                    <div class="w-24 h-24 bg-gradient-to-br from-cyan-400 via-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-cyan-500/30">
+                        <svg class="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </div>
+                </div>
+                <p class="text-cyan-400 text-sm font-medium tracking-widest mb-2">UNIVERSIDAD PRIVADA ANTENOR ORREGO</p>
+                <h1 class="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-4 leading-tight max-w-4xl">
+                    Análisis de la Aplicación de Sistemas Mecatrónicos e Inteligencia Artificial para la Detección Temprana de Fallas en Motores Trifásicos
+                </h1>
+                <div class="bg-gradient-to-r from-cyan-500 to-blue-600 h-1 w-32 mx-auto mb-6 rounded-full"></div>
+                <p class="text-slate-400 mb-1">Metodología del Aprendizaje Universitario</p>
+                <p class="text-slate-500 text-sm mb-6">Dr. Humberto Guevara Ríos</p>
+                <div class="flex gap-6 text-slate-300">
+                    <div class="text-center">
+                        <p class="text-xs text-slate-500">Autor</p>
+                        <p class="font-medium">Cruz Huaman, Marco</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-xs text-slate-500">Autor</p>
+                        <p class="font-medium">Roque Pucutay, Miguel</p>
+                    </div>
+                </div>
+                <p class="text-slate-500 text-sm mt-6">Trujillo, Perú • 2025</p>
+            </div>
+
+            <!-- SLIDE 1: ÍNDICE -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="1">
+                <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+                        </svg>
+                    </div>
+                    Contenido de la Monografía
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1">
+                    <div class="bg-gradient-to-br from-cyan-500/20 to-cyan-600/10 rounded-xl p-4 border border-cyan-500/30">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-2xl font-bold text-cyan-400">I</span>
+                            <h3 class="text-lg font-semibold text-white">Fundamentos</h3>
+                        </div>
+                        <ul class="text-sm text-slate-300 space-y-1">
+                            <li>1.1 Sistemas mecatrónicos</li>
+                            <li>1.2 Componentes básicos</li>
+                            <li>1.3 Relevancia industrial</li>
+                            <li>1.4 Motores trifásicos</li>
+                            <li>1.5 Funcionamiento técnico</li>
+                            <li>1.6 Integración mecatrónica</li>
+                        </ul>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-500/20 to-purple-600/10 rounded-xl p-4 border border-purple-500/30">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-2xl font-bold text-purple-400">II</span>
+                            <h3 class="text-lg font-semibold text-white">Fallas e IA</h3>
+                        </div>
+                        <ul class="text-sm text-slate-300 space-y-1">
+                            <li>2.1 Clasificación de fallas</li>
+                            <li>2.2 Fallas eléctricas</li>
+                            <li>2.3 Fallas mecánicas</li>
+                            <li>2.4 Métodos tradicionales</li>
+                            <li>2.5 Procesamiento de datos</li>
+                            <li>2.6 Tecnologías de IA</li>
+                            <li>2.7 Sistemas inteligentes</li>
+                        </ul>
+                    </div>
+                    <div class="bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 rounded-xl p-4 border border-emerald-500/30">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-2xl font-bold text-emerald-400">III</span>
+                            <h3 class="text-lg font-semibold text-white">Beneficios y Futuro</h3>
+                        </div>
+                        <ul class="text-sm text-slate-300 space-y-1">
+                            <li>3.1 Mantenimiento predictivo</li>
+                            <li>3.2 Beneficios operativos</li>
+                            <li>3.3 Eficiencia energética</li>
+                            <li>3.4 Ventajas económicas</li>
+                            <li>3.5 Limitaciones</li>
+                            <li>3.6 Perspectivas futuras</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-center gap-4">
+                    <div class="glass rounded-lg px-4 py-2 text-slate-300 text-sm">📋 Conclusiones</div>
+                    <div class="glass rounded-lg px-4 py-2 text-slate-300 text-sm">📚 Referencias</div>
+                </div>
+            </div>
+
+            <!-- SLIDE 2: INTRODUCCIÓN -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="2">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white">Introducción</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-1">
+                    <div class="space-y-4">
+                        <div class="bg-slate-700/50 rounded-xl p-5 border border-slate-600">
+                            <h3 class="text-lg font-bold text-amber-400 mb-2">🎯 Problemática</h3>
+                            <p class="text-slate-300">Los motores trifásicos son el <span class="text-amber-400 font-semibold">corazón de la industria</span>. Sus fallas generan:</p>
+                            <ul class="text-slate-400 mt-2 space-y-1 text-sm">
+                                <li>• Paradas no programadas costosas</li>
+                                <li>• Pérdidas millonarias en producción</li>
+                                <li>• Riesgos para la seguridad</li>
+                            </ul>
+                        </div>
+                        <div class="bg-gradient-to-r from-cyan-500/20 to-blue-500/20 rounded-xl p-5 border border-cyan-500/30">
+                            <h3 class="text-lg font-bold text-cyan-400 mb-2">💡 Solución Propuesta</h3>
+                            <p class="text-slate-300">Integrar <span class="text-cyan-400 font-semibold">mecatrónica + IA</span> para detectar fallas antes de que ocurran</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-700/30 rounded-xl p-5 border border-slate-600">
+                        <h3 class="text-lg font-bold text-white mb-4">📌 Objetivos</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 bg-cyan-500/20 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                                    <span class="text-cyan-400 font-bold">1</span>
+                                </div>
+                                <p class="text-slate-300 text-sm">Describir fundamentos de sistemas mecatrónicos y motores trifásicos</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                                    <span class="text-purple-400 font-bold">2</span>
+                                </div>
+                                <p class="text-slate-300 text-sm">Analizar fallas frecuentes y tecnologías de IA para diagnóstico</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 bg-emerald-500/20 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
+                                    <span class="text-emerald-400 font-bold">3</span>
+                                </div>
+                                <p class="text-slate-300 text-sm">Evaluar beneficios, limitaciones y perspectivas futuras</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 3: CAPÍTULO I - PORTADA -->
+            <div class="slide flex-col items-center justify-center h-full px-8 py-8 bg-gradient-to-br from-slate-800 via-cyan-900/30 to-slate-800 fade-in" data-slide="3">
+                <div class="text-center">
+                    <span class="text-7xl md:text-9xl font-black text-cyan-500/30">I</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mt-4 max-w-3xl">CAPÍTULO I</h2>
+                    <div class="bg-gradient-to-r from-cyan-500 to-blue-600 h-1 w-24 mx-auto my-4 rounded-full"></div>
+                    <h3 class="text-xl md:text-2xl text-cyan-400 font-medium max-w-2xl">Fundamentos de los Sistemas Mecatrónicos y Motores Trifásicos</h3>
+                    <div class="mt-8 grid grid-cols-3 gap-4 max-w-lg mx-auto">
+                        <div class="glass rounded-lg p-3 text-center">
+                            <p class="text-2xl">⚙️</p>
+                            <p class="text-xs text-slate-400 mt-1">Mecánica</p>
+                        </div>
+                        <div class="glass rounded-lg p-3 text-center">
+                            <p class="text-2xl">💻</p>
+                            <p class="text-xs text-slate-400 mt-1">Electrónica</p>
+                        </div>
+                        <div class="glass rounded-lg p-3 text-center">
+                            <p class="text-2xl">🤖</p>
+                            <p class="text-xs text-slate-400 mt-1">Control</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 4: 1.1 Sistemas Mecatrónicos -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="4">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-cyan-600 text-white px-3 py-1 rounded-lg text-sm font-bold">I</span>
+                    <span class="text-cyan-400 font-mono">1.1</span>
+                    <h2 class="text-xl font-bold text-white">Sistemas Mecatrónicos: Definición</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
+                    <div class="space-y-4">
+                        <div class="bg-gradient-to-br from-cyan-500/20 to-blue-600/10 rounded-xl p-5 border border-cyan-500/30">
+                            <h3 class="text-lg font-bold text-cyan-400 mb-3">¿Qué es la Mecatrónica?</h3>
+                            <p class="text-slate-300">Integración <span class="text-cyan-400 font-semibold">sinérgica</span> de:</p>
+                            <div class="grid grid-cols-2 gap-2 mt-3">
+                                <div class="bg-slate-700/50 rounded-lg p-2 text-center">
+                                    <p class="text-2xl">⚙️</p>
+                                    <p class="text-xs text-slate-300">Mecánica</p>
+                                </div>
+                                <div class="bg-slate-700/50 rounded-lg p-2 text-center">
+                                    <p class="text-2xl">⚡</p>
+                                    <p class="text-xs text-slate-300">Electrónica</p>
+                                </div>
+                                <div class="bg-slate-700/50 rounded-lg p-2 text-center">
+                                    <p class="text-2xl">🎮</p>
+                                    <p class="text-xs text-slate-300">Control</p>
+                                </div>
+                                <div class="bg-slate-700/50 rounded-lg p-2 text-center">
+                                    <p class="text-2xl">💻</p>
+                                    <p class="text-xs text-slate-300">Informática</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-700/30 rounded-xl p-4 border border-slate-600">
+                            <p class="text-slate-400 text-sm italic">"La mecatrónica logra productos y procesos más <span class="text-white font-medium">precisos, autónomos y eficientes</span>"</p>
+                            <p class="text-slate-500 text-xs mt-2">— Bolton (2016)</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-700/30 rounded-xl p-5 border border-slate-600">
+                        <h3 class="text-lg font-bold text-white mb-4">🏭 Ejemplos Industriales</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 bg-slate-700/50 rounded-lg p-3">
+                                <span class="text-2xl">🦾</span>
+                                <div>
+                                    <p class="text-white font-medium">Robot Industrial</p>
+                                    <p class="text-xs text-slate-400">6 grados de libertad, servomotores, sensores</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 bg-slate-700/50 rounded-lg p-3">
+                                <span class="text-2xl">🖨️</span>
+                                <div>
+                                    <p class="text-white font-medium">Impresora 3D Industrial</p>
+                                    <p class="text-xs text-slate-400">Motores paso a paso, control CNC</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 bg-slate-700/50 rounded-lg p-3">
+                                <span class="text-2xl">🚗</span>
+                                <div>
+                                    <p class="text-white font-medium">Vehículo Autónomo</p>
+                                    <p class="text-xs text-slate-400">Sensores LIDAR, IA, actuadores</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 5: 1.2 Componentes Básicos -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="5">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-cyan-600 text-white px-3 py-1 rounded-lg text-sm font-bold">I</span>
+                    <span class="text-cyan-400 font-mono">1.2</span>
+                    <h2 class="text-xl font-bold text-white">Componentes de un Sistema Mecatrónico</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1">
+                    <div class="bg-gradient-to-b from-orange-500/20 to-orange-600/5 rounded-xl p-5 border border-orange-500/30">
+                        <div class="w-12 h-12 bg-orange-500/30 rounded-xl flex items-center justify-center mb-3">
+                            <span class="text-2xl">⚙️</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-orange-400 mb-2">Subsistema Mecánico</h3>
+                        <ul class="text-slate-300 text-sm space-y-1">
+                            <li>• Estructura física</li>
+                            <li>• Ejes y engranajes</li>
+                            <li>• Rodamientos</li>
+                            <li>• Reductores</li>
+                            <li>• Acoplamientos</li>
+                        </ul>
+                        <p class="text-orange-400/70 text-xs mt-3 italic">Transmite y transforma el movimiento</p>
+                    </div>
+                    <div class="bg-gradient-to-b from-blue-500/20 to-blue-600/5 rounded-xl p-5 border border-blue-500/30">
+                        <div class="w-12 h-12 bg-blue-500/30 rounded-xl flex items-center justify-center mb-3">
+                            <span class="text-2xl">⚡</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-blue-400 mb-2">Subsistema Electrónico</h3>
+                        <ul class="text-slate-300 text-sm space-y-1">
+                            <li>• Fuentes de alimentación</li>
+                            <li>• Variadores de frecuencia</li>
+                            <li>• Controladores (PLC)</li>
+                            <li>• Etapas de potencia</li>
+                            <li>• Interfaces HMI</li>
+                        </ul>
+                        <p class="text-blue-400/70 text-xs mt-3 italic">Acondiciona energía y ejecuta control</p>
+                    </div>
+                    <div class="bg-gradient-to-b from-emerald-500/20 to-emerald-600/5 rounded-xl p-5 border border-emerald-500/30">
+                        <div class="w-12 h-12 bg-emerald-500/30 rounded-xl flex items-center justify-center mb-3">
+                            <span class="text-2xl">📡</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-emerald-400 mb-2">Sensores y Actuadores</h3>
+                        <ul class="text-slate-300 text-sm space-y-1">
+                            <li>• Sensores (posición, temp.)</li>
+                            <li>• Acelerómetros</li>
+                            <li>• Motores eléctricos</li>
+                            <li>• Cilindros neumáticos</li>
+                            <li>• Microcontroladores</li>
+                        </ul>
+                        <p class="text-emerald-400/70 text-xs mt-3 italic">Núcleo del comportamiento inteligente</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 6: 1.3 Relevancia Industrial -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="6">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-cyan-600 text-white px-3 py-1 rounded-lg text-sm font-bold">I</span>
+                    <span class="text-cyan-400 font-mono">1.3</span>
+                    <h2 class="text-xl font-bold text-white">Relevancia en la Industria</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
+                    <div class="space-y-4">
+                        <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                            <h3 class="text-lg font-bold text-cyan-400 mb-3">🏭 Automatización de Procesos</h3>
+                            <p class="text-slate-300 text-sm">Coordinación de líneas de producción completas con precisión milimétrica</p>
+                            <div class="flex gap-2 mt-3">
+                                <span class="bg-cyan-500/20 text-cyan-400 text-xs px-2 py-1 rounded-full">Velocidad</span>
+                                <span class="bg-cyan-500/20 text-cyan-400 text-xs px-2 py-1 rounded-full">Repetibilidad</span>
+                                <span class="bg-cyan-500/20 text-cyan-400 text-xs px-2 py-1 rounded-full">24/7</span>
+                            </div>
+                        </div>
+                        <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                            <h3 class="text-lg font-bold text-emerald-400 mb-3">📈 Eficiencia y Calidad</h3>
+                            <p class="text-slate-300 text-sm">Control preciso de variables: velocidad, posición, temperatura, presión</p>
+                            <div class="flex gap-2 mt-3">
+                                <span class="bg-emerald-500/20 text-emerald-400 text-xs px-2 py-1 rounded-full">Menos defectos</span>
+                                <span class="bg-emerald-500/20 text-emerald-400 text-xs px-2 py-1 rounded-full">Menor desperdicio</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-500/20 to-purple-600/10 rounded-xl p-5 border border-purple-500/30">
+                        <h3 class="text-lg font-bold text-purple-400 mb-3">🔍 Monitoreo y Diagnóstico</h3>
+                        <p class="text-slate-300 text-sm mb-4">Sensores distribuidos capturan datos en tiempo real para:</p>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 bg-slate-700/50 rounded-lg p-2">
+                                <span class="text-green-400">✓</span>
+                                <span class="text-slate-300 text-sm">Detectar anomalías temprano</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-700/50 rounded-lg p-2">
+                                <span class="text-green-400">✓</span>
+                                <span class="text-slate-300 text-sm">Programar mantenimiento predictivo</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-700/50 rounded-lg p-2">
+                                <span class="text-green-400">✓</span>
+                                <span class="text-slate-300 text-sm">Evitar paradas no planificadas</span>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-700/50 rounded-lg p-2">
+                                <span class="text-green-400">✓</span>
+                                <span class="text-slate-300 text-sm">Optimizar vida útil de equipos</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 7: 1.4 Motores Trifásicos -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="7">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-cyan-600 text-white px-3 py-1 rounded-lg text-sm font-bold">I</span>
+                    <span class="text-cyan-400 font-mono">1.4</span>
+                    <h2 class="text-xl font-bold text-white">Motores Trifásicos en la Industria</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
+                    <div class="bg-gradient-to-br from-amber-500/20 to-amber-600/10 rounded-xl p-5 border border-amber-500/30">
+                        <h3 class="text-lg font-bold text-amber-400 mb-3">⚡ ¿Por qué son tan usados?</h3>
+                        <p class="text-slate-300 text-sm mb-3">Representan <span class="text-amber-400 font-bold">65-70%</span> del consumo eléctrico industrial</p>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-amber-400">★</span>
+                                <span class="text-slate-300 text-sm">Alta robustez y durabilidad</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-amber-400">★</span>
+                                <span class="text-slate-300 text-sm">Bajo costo de mantenimiento</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-amber-400">★</span>
+                                <span class="text-slate-300 text-sm">Alta eficiencia energética</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-amber-400">★</span>
+                                <span class="text-slate-300 text-sm">Facilidad de operación</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                            <h3 class="text-white font-bold mb-2">Tipos Principales</h3>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-blue-500/10 rounded-lg p-2 text-center border border-blue-500/20">
+                                    <p class="text-blue-400 font-medium text-sm">Motor de Inducción</p>
+                                    <p class="text-slate-500 text-xs">Más común</p>
+                                </div>
+                                <div class="bg-purple-500/10 rounded-lg p-2 text-center border border-purple-500/20">
+                                    <p class="text-purple-400 font-medium text-sm">Motor Síncrono</p>
+                                    <p class="text-slate-500 text-xs">Velocidad constante</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                            <h3 class="text-white font-bold mb-2">Aplicaciones Típicas</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="bg-slate-600 text-slate-300 text-xs px-2 py-1 rounded-full">💧 Bombeo</span>
+                                <span class="bg-slate-600 text-slate-300 text-xs px-2 py-1 rounded-full">🌀 Ventilación</span>
+                                <span class="bg-slate-600 text-slate-300 text-xs px-2 py-1 rounded-full">�icing Compresores</span>
+                                <span class="bg-slate-600 text-slate-300 text-xs px-2 py-1 rounded-full">🏭 Extrusoras</span>
+                                <span class="bg-slate-600 text-slate-300 text-xs px-2 py-1 rounded-full">🔄 Cintas transport.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 8: 1.5 Funcionamiento Técnico -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="8">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-cyan-600 text-white px-3 py-1 rounded-lg text-sm font-bold">I</span>
+                    <span class="text-cyan-400 font-mono">1.5</span>
+                    <h2 class="text-xl font-bold text-white">Funcionamiento del Motor Trifásico</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
+                    <div class="bg-slate-700/30 rounded-xl p-5 border border-slate-600">
+                        <h3 class="text-lg font-bold text-white mb-4">🔧 Componentes Básicos</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <span class="text-blue-400 font-bold">E</span>
+                                </div>
+                                <div>
+                                    <p class="text-white font-medium">Estator</p>
+                                    <p class="text-slate-400 text-xs">Parte fija con devanados trifásicos</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 bg-orange-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <span class="text-orange-400 font-bold">R</span>
+                                </div>
+                                <div>
+                                    <p class="text-white font-medium">Rotor</p>
+                                    <p class="text-slate-400 text-xs">Parte giratoria (jaula de ardilla)</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 bg-green-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <span class="text-green-400 font-bold">C</span>
+                                </div>
+                                <div>
+                                    <p class="text-white font-medium">Carcasa y Rodamientos</p>
+                                    <p class="text-slate-400 text-xs">Soporte estructural y giro suave</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="bg-gradient-to-r from-cyan-500/20 to-blue-500/20 rounded-xl p-4 border border-cyan-500/30">
+                            <h3 class="text-cyan-400 font-bold mb-2">⚡ Principio de Operación</h3>
+                            <p class="text-slate-300 text-sm">Tensión trifásica → <span class="text-cyan-400">Campo magnético rotativo</span> → Induce corrientes en rotor → <span class="text-cyan-400">Par de giro</span></p>
+                        </div>
+                        <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                            <h3 class="text-white font-bold mb-2">📋 Parámetros de Placa</h3>
+                            <div class="grid grid-cols-2 gap-2 text-sm">
+                                <div class="bg-slate-700 rounded p-2">
+                                    <span class="text-slate-400">Tensión:</span>
+                                    <span class="text-white ml-1">460 V</span>
+                                </div>
+                                <div class="bg-slate-700 rounded p-2">
+                                    <span class="text-slate-400">Potencia:</span>
+                                    <span class="text-white ml-1">15 kW</span>
+                                </div>
+                                <div class="bg-slate-700 rounded p-2">
+                                    <span class="text-slate-400">RPM:</span>
+                                    <span class="text-white ml-1">1750</span>
+                                </div>
+                                <div class="bg-slate-700 rounded p-2">
+                                    <span class="text-slate-400">Eficiencia:</span>
+                                    <span class="text-white ml-1">92%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 9: 1.6 Integración Mecatrónica -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="9">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-cyan-600 text-white px-3 py-1 rounded-lg text-sm font-bold">I</span>
+                    <span class="text-cyan-400 font-mono">1.6</span>
+                    <h2 class="text-xl font-bold text-white">Integración en Sistemas Mecatrónicos</h2>
+                </div>
+                <div class="bg-gradient-to-r from-slate-700/50 to-cyan-900/30 rounded-xl p-5 border border-cyan-500/20 mb-4">
+                    <p class="text-slate-300 text-center">El motor trifásico es el <span class="text-cyan-400 font-bold text-lg">elemento central de accionamiento</span> que transforma energía eléctrica en movimiento mecánico</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1">
+                    <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                        <div class="text-center mb-3">
+                            <span class="text-3xl">🎛️</span>
+                        </div>
+                        <h3 class="text-white font-bold text-center mb-2">Variadores de Frecuencia</h3>
+                        <p class="text-slate-400 text-xs text-center">Control preciso de velocidad y par sin pérdidas mecánicas</p>
+                    </div>
+                    <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                        <div class="text-center mb-3">
+                            <span class="text-3xl">📡</span>
+                        </div>
+                        <h3 class="text-white font-bold text-center mb-2">Sensores Integrados</h3>
+                        <p class="text-slate-400 text-xs text-center">Vibración, temperatura, corriente monitoreados en tiempo real</p>
+                    </div>
+                    <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                        <div class="text-center mb-3">
+                            <span class="text-3xl">🧠</span>
+                        </div>
+                        <h3 class="text-white font-bold text-center mb-2">Análisis con IA</h3>
+                        <p class="text-slate-400 text-xs text-center">Algoritmos que detectan patrones de falla incipiente</p>
+                    </div>
+                </div>
+                <div class="mt-4 bg-amber-500/10 rounded-xl p-3 border border-amber-500/30">
+                    <p class="text-amber-400 text-sm text-center">💡 <strong>Clave:</strong> Conocer el funcionamiento normal permite identificar anomalías con precisión</p>
+                </div>
+            </div>
+
+            <!-- SLIDE 10: CAPÍTULO II - PORTADA -->
+            <div class="slide flex-col items-center justify-center h-full px-8 py-8 bg-gradient-to-br from-slate-800 via-purple-900/30 to-slate-800 fade-in" data-slide="10">
+                <div class="text-center">
+                    <span class="text-7xl md:text-9xl font-black text-purple-500/30">II</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mt-4">CAPÍTULO II</h2>
+                    <div class="bg-gradient-to-r from-purple-500 to-pink-600 h-1 w-24 mx-auto my-4 rounded-full"></div>
+                    <h3 class="text-xl md:text-2xl text-purple-400 font-medium max-w-2xl">Fallas en Motores Trifásicos y Tecnologías de IA para Diagnóstico</h3>
+                    <div class="mt-8 grid grid-cols-3 gap-4 max-w-lg mx-auto">
+                        <div class="glass rounded-lg p-3 text-center">
+                            <p class="text-2xl">⚠️</p>
+                            <p class="text-xs text-slate-400 mt-1">Fallas</p>
+                        </div>
+                        <div class="glass rounded-lg p-3 text-center">
+                            <p class="text-2xl">📊</p>
+                            <p class="text-xs text-slate-400 mt-1">Datos</p>
+                        </div>
+                        <div class="glass rounded-lg p-3 text-center">
+                            <p class="text-2xl">🤖</p>
+                            <p class="text-xs text-slate-400 mt-1">IA</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 11: 2.1 Clasificación de Fallas -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="11">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-purple-600 text-white px-3 py-1 rounded-lg text-sm font-bold">II</span>
+                    <span class="text-purple-400 font-mono">2.1</span>
+                    <h2 class="text-xl font-bold text-white">Clasificación General de Fallas</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
+                    <div class="bg-gradient-to-b from-red-500/20 to-red-600/5 rounded-xl p-5 border border-red-500/30">
+                        <h3 class="text-lg font-bold text-red-400 mb-3">⚡ Fallas Eléctricas</h3>
+                        <ul class="text-slate-300 text-sm space-y-2">
+                            <li class="flex items-center gap-2">
+                                <span class="w-2 h-2 bg-red-400 rounded-full"></span>
+                                Cortocircuitos en devanados
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="w-2 h-2 bg-red-400 rounded-full"></span>
+                                Degradación del aislamiento
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="w-2 h-2 bg-red-400 rounded-full"></span>
+                                Barras del rotor rotas
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="w-2 h-2 bg-red-400 rounded-full"></span>
+                                Desequilibrios de tensión
+                            </li>
+                        </ul>
+                        <p class="text-red-400/70 text-xs mt-3">~30-40% de fallas totales</p>
+                    </div>
+                    <div class="bg-gradient-to-b from-orange-500/20 to-orange-600/5 rounded-xl p-5 border border-orange-500/30">
+                        <h3 class="text-lg font-bold text-orange-400 mb-3">⚙️ Fallas Mecánicas</h3>
+                        <ul class="text-slate-300 text-sm space-y-2">
+                            <li class="flex items-center gap-2">
+                                <span class="w-2 h-2 bg-orange-400 rounded-full"></span>
+                                Desgaste de rodamientos
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="w-2 h-2 bg-orange-400 rounded-full"></span>
+                                Desalineación del eje
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="w-2 h-2 bg-orange-400 rounded-full"></span>
+                                Desbalanceo del rotor
+                            </li>
+                            <li class="flex items-center gap-2">
+                                <span class="w-2 h-2 bg-orange-400 rounded-full"></span>
+                                Excentricidad
+                            </li>
+                        </ul>
+                        <p class="text-orange-400/70 text-xs mt-3">~40-50% de fallas (rodamientos: principal causa)</p>
+                    </div>
+                </div>
+                <div class="mt-4 bg-slate-700/50 rounded-xl p-3 border border-slate-600">
+                    <p class="text-slate-300 text-sm text-center">⏱️ <strong class="text-white">Detección temprana es clave:</strong> Fallas iniciales = ligera pérdida de eficiencia → Fallas avanzadas = destrucción total</p>
+                </div>
+            </div>
+
+            <!-- SLIDE 12: 2.2 Fallas Eléctricas -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="12">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-purple-600 text-white px-3 py-1 rounded-lg text-sm font-bold">II</span>
+                    <span class="text-purple-400 font-mono">2.2</span>
+                    <h2 class="text-xl font-bold text-white">Fallas Eléctricas Más Frecuentes</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+                    <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                        <h3 class="text-red-400 font-bold mb-2">🔥 Fallas en el Estator</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="bg-slate-700 rounded-lg p-2">
+                                <p class="text-white font-medium">Cortos entre espiras</p>
+                                <p class="text-slate-400 text-xs">Aislamiento degradado → puntos calientes → propagación</p>
+                            </div>
+                            <div class="bg-slate-700 rounded-lg p-2">
+                                <p class="text-white font-medium">Cortos fase-fase</p>
+                                <p class="text-slate-400 text-xs">Desequilibrio severo de corrientes</p>
+                            </div>
+                            <div class="bg-slate-700 rounded-lg p-2">
+                                <p class="text-white font-medium">Cortos fase-tierra</p>
+                                <p class="text-slate-400 text-xs">Disparo de protecciones, riesgo de incendio</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                        <h3 class="text-orange-400 font-bold mb-2">⚡ Fallas en el Rotor</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="bg-slate-700 rounded-lg p-2">
+                                <p class="text-white font-medium">Barras rotas</p>
+                                <p class="text-slate-400 text-xs">Distribución irregular de corriente → vibraciones</p>
+                            </div>
+                            <div class="bg-slate-700 rounded-lg p-2">
+                                <p class="text-white font-medium">Anillos de cortocircuito dañados</p>
+                                <p class="text-slate-400 text-xs">Componentes de frecuencia características</p>
+                            </div>
+                        </div>
+                        <div class="mt-3 bg-amber-500/10 rounded-lg p-2 border border-amber-500/30">
+                            <p class="text-amber-400 text-xs">💡 Detectable con análisis de firma de corriente (MCSA)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 13: 2.3 Fallas Mecánicas -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="13">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-purple-600 text-white px-3 py-1 rounded-lg text-sm font-bold">II</span>
+                    <span class="text-purple-400 font-mono">2.3</span>
+                    <h2 class="text-xl font-bold text-white">Fallas Mecánicas Más Frecuentes</h2>
+                </div>
+                <div class="bg-gradient-to-r from-orange-500/20 to-red-500/10 rounded-xl p-4 border border-orange-500/30 mb-4">
+                    <div class="flex items-center gap-4">
+                        <span class="text-4xl">🔴</span>
+                        <div>
+                            <h3 class="text-orange-400 font-bold">Rodamientos: Causa #1 de Fallas</h3>
+                            <p class="text-slate-300 text-sm">40-50% de todas las fallas en motores provienen de rodamientos defectuosos</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1">
+                    <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                        <div class="text-center mb-2"><span class="text-2xl">🔧</span></div>
+                        <h3 class="text-white font-bold text-center mb-2">Rodamientos</h3>
+                        <ul class="text-slate-400 text-xs space-y-1">
+                            <li>• Lubricación inadecuada</li>
+                            <li>• Contaminación</li>
+                            <li>• Fatiga del material</li>
+                            <li>• Sobrecarga</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                        <div class="text-center mb-2"><span class="text-2xl">↔️</span></div>
+                        <h3 class="text-white font-bold text-center mb-2">Desalineación</h3>
+                        <ul class="text-slate-400 text-xs space-y-1">
+                            <li>• Angular o paralela</li>
+                            <li>• Esfuerzos radiales</li>
+                            <li>• Vibraciones 2x RPM</li>
+                            <li>• Desgaste prematuro</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                        <div class="text-center mb-2"><span class="text-2xl">⚖️</span></div>
+                        <h3 class="text-white font-bold text-center mb-2">Desbalanceo</h3>
+                        <ul class="text-slate-400 text-xs space-y-1">
+                            <li>• Masa no uniforme</li>
+                            <li>• Vibraciones 1x RPM</li>
+                            <li>• Ruido excesivo</li>
+                            <li>• Calentamiento</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 14: 2.4 Métodos Tradicionales -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="14">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-purple-600 text-white px-3 py-1 rounded-lg text-sm font-bold">II</span>
+                    <span class="text-purple-400 font-mono">2.4</span>
+                    <h2 class="text-xl font-bold text-white">Métodos Tradicionales de Detección</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
+                    <div class="space-y-3">
+                        <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                            <h3 class="text-cyan-400 font-bold mb-2">👁️ Inspección Sensorial</h3>
+                            <p class="text-slate-300 text-sm">Observación visual, escucha de ruidos anormales, detección de olores a quemado</p>
+                            <p class="text-slate-500 text-xs mt-2">⚠️ Depende de experiencia del técnico</p>
+                        </div>
+                        <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                            <h3 class="text-cyan-400 font-bold mb-2">📏 Mediciones Básicas</h3>
+                            <p class="text-slate-300 text-sm">Multímetro para resistencia, megóhmetro para aislamiento, termografía</p>
+                            <p class="text-slate-500 text-xs mt-2">⚠️ Requiere paradas programadas</p>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                            <h3 class="text-emerald-400 font-bold mb-2">📊 Análisis de Vibraciones</h3>
+                            <p class="text-slate-300 text-sm">Acelerómetros detectan frecuencias características de fallas específicas</p>
+                            <p class="text-emerald-400/70 text-xs mt-2">✓ Efectivo para fallas mecánicas</p>
+                        </div>
+                        <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                            <h3 class="text-emerald-400 font-bold mb-2">⚡ MCSA (Firma de Corriente)</h3>
+                            <p class="text-slate-300 text-sm">Análisis espectral de corriente del estator para detectar fallas eléctricas</p>
+                            <p class="text-emerald-400/70 text-xs mt-2">✓ No invasivo, motor en operación</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3 bg-red-500/10 rounded-xl p-3 border border-red-500/30">
+                    <p class="text-red-400 text-sm text-center">❌ <strong>Limitación principal:</strong> Detectan fallas cuando ya están desarrolladas, no en etapas incipientes</p>
+                </div>
+            </div>
+
+            <!-- SLIDE 15: 2.5 Adquisición de Datos -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="15">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-purple-600 text-white px-3 py-1 rounded-lg text-sm font-bold">II</span>
+                    <span class="text-purple-400 font-mono">2.5</span>
+                    <h2 class="text-xl font-bold text-white">Adquisición y Procesamiento de Datos</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div class="bg-blue-500/10 rounded-xl p-4 border border-blue-500/30 text-center">
+                        <span class="text-3xl">📡</span>
+                        <h3 class="text-blue-400 font-bold mt-2">Sensores</h3>
+                        <p class="text-slate-400 text-xs mt-1">Acelerómetros, sondas de corriente, termopares, encoders</p>
+                    </div>
+                    <div class="bg-purple-500/10 rounded-xl p-4 border border-purple-500/30 text-center">
+                        <span class="text-3xl">💾</span>
+                        <h3 class="text-purple-400 font-bold mt-2">Adquisición</h3>
+                        <p class="text-slate-400 text-xs mt-1">DAQ de alta velocidad, conversión A/D, almacenamiento</p>
+                    </div>
+                    <div class="bg-emerald-500/10 rounded-xl p-4 border border-emerald-500/30 text-center">
+                        <span class="text-3xl">📊</span>
+                        <h3 class="text-emerald-400 font-bold mt-2">Procesamiento</h3>
+                        <p class="text-slate-400 text-xs mt-1">FFT, wavelets, extracción de características</p>
+                    </div>
+                </div>
+                <div class="bg-slate-700/30 rounded-xl p-4 border border-slate-600 flex-1">
+                    <h3 class="text-white font-bold mb-3">Técnicas de Procesamiento de Señales</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-700/50 rounded-lg p-3">
+                            <p class="text-cyan-400 font-medium text-sm">Dominio del Tiempo</p>
+                            <p class="text-slate-400 text-xs">RMS, pico, factor de cresta, kurtosis</p>
+                        </div>
+                        <div class="bg-slate-700/50 rounded-lg p-3">
+                            <p class="text-cyan-400 font-medium text-sm">Dominio de Frecuencia</p>
+                            <p class="text-slate-400 text-xs">FFT, espectro de potencia, frecuencias de falla</p>
+                        </div>
+                        <div class="bg-slate-700/50 rounded-lg p-3">
+                            <p class="text-cyan-400 font-medium text-sm">Tiempo-Frecuencia</p>
+                            <p class="text-slate-400 text-xs">Wavelets, STFT, análisis de transitorios</p>
+                        </div>
+                        <div class="bg-slate-700/50 rounded-lg p-3">
+                            <p class="text-cyan-400 font-medium text-sm">Extracción de Características</p>
+                            <p class="text-slate-400 text-xs">Vectores de entrada para modelos de IA</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 16: 2.6 Tecnologías de IA -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="16">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-purple-600 text-white px-3 py-1 rounded-lg text-sm font-bold">II</span>
+                    <span class="text-purple-400 font-mono">2.6</span>
+                    <h2 class="text-xl font-bold text-white">Tecnologías de IA para Diagnóstico</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
+                    <div class="space-y-3">
+                        <div class="bg-gradient-to-r from-blue-500/20 to-cyan-500/10 rounded-xl p-4 border border-blue-500/30">
+                            <h3 class="text-blue-400 font-bold mb-2">🔵 Machine Learning Clásico</h3>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="bg-blue-500/30 text-blue-300 text-xs px-2 py-1 rounded">SVM</span>
+                                    <span class="text-slate-400 text-xs">Clasificación de tipos de falla</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="bg-blue-500/30 text-blue-300 text-xs px-2 py-1 rounded">k-NN</span>
+                                    <span class="text-slate-400 text-xs">Diagnóstico por similitud</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="bg-blue-500/30 text-blue-300 text-xs px-2 py-1 rounded">Árboles</span>
+                                    <span class="text-slate-400 text-xs">Reglas interpretables</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                            <h3 class="text-amber-400 font-bold mb-2">🔶 Detección de Anomalías</h3>
+                            <p class="text-slate-300 text-sm">Entrena solo con datos normales → detecta desviaciones sin conocer tipos de falla</p>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-500/20 to-pink-500/10 rounded-xl p-4 border border-purple-500/30">
+                        <h3 class="text-purple-400 font-bold mb-3">🧠 Deep Learning</h3>
+                        <p class="text-slate-300 text-sm mb-3">Aprende automáticamente características relevantes de datos crudos</p>
+                        <div class="space-y-2">
+                            <div class="bg-slate-700/50 rounded-lg p-2">
+                                <p class="text-white font-medium text-sm">CNN (Redes Convolucionales)</p>
+                                <p class="text-slate-400 text-xs">Patrones en espectrogramas e imágenes</p>
+                            </div>
+                            <div class="bg-slate-700/50 rounded-lg p-2">
+                                <p class="text-white font-medium text-sm">LSTM (Redes Recurrentes)</p>
+                                <p class="text-slate-400 text-xs">Series temporales, secuencias de datos</p>
+                            </div>
+                            <div class="bg-slate-700/50 rounded-lg p-2">
+                                <p class="text-white font-medium text-sm">Autoencoders</p>
+                                <p class="text-slate-400 text-xs">Detección de anomalías no supervisada</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 17: 2.7 Sistemas Inteligentes -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="17">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-purple-600 text-white px-3 py-1 rounded-lg text-sm font-bold">II</span>
+                    <span class="text-purple-400 font-mono">2.7</span>
+                    <h2 class="text-xl font-bold text-white">Sistemas Mecatrónicos Inteligentes</h2>
+                </div>
+                <div class="bg-gradient-to-r from-slate-700/50 to-purple-900/30 rounded-xl p-4 border border-purple-500/20 mb-4">
+                    <p class="text-slate-300 text-center">Combinan <span class="text-purple-400 font-bold">sensores + electrónica + IA</span> para supervisión en tiempo casi real</p>
+                </div>
+                <div class="bg-slate-700/30 rounded-xl p-4 border border-slate-600 mb-4">
+                    <h3 class="text-white font-bold mb-3">🏗️ Arquitectura por Capas</h3>
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex-1 bg-cyan-500/20 rounded-lg p-2 text-center border border-cyan-500/30">
+                            <p class="text-cyan-400 font-medium text-xs">SENSADO</p>
+                            <p class="text-slate-400 text-xs">Adquisición</p>
+                        </div>
+                        <span class="text-slate-500">→</span>
+                        <div class="flex-1 bg-blue-500/20 rounded-lg p-2 text-center border border-blue-500/30">
+                            <p class="text-blue-400 font-medium text-xs">PREPROCESO</p>
+                            <p class="text-slate-400 text-xs">Filtrado, FFT</p>
+                        </div>
+                        <span class="text-slate-500">→</span>
+                        <div class="flex-1 bg-purple-500/20 rounded-lg p-2 text-center border border-purple-500/30">
+                            <p class="text-purple-400 font-medium text-xs">ANÁLISIS IA</p>
+                            <p class="text-slate-400 text-xs">Clasificación</p>
+                        </div>
+                        <span class="text-slate-500">→</span>
+                        <div class="flex-1 bg-emerald-500/20 rounded-lg p-2 text-center border border-emerald-500/30">
+                            <p class="text-emerald-400 font-medium text-xs">DECISIÓN</p>
+                            <p class="text-slate-400 text-xs">Alarmas, acciones</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                    <h3 class="text-white font-bold mb-2">📚 Caso Real: Araújo et al. (2024)</h3>
+                    <p class="text-slate-300 text-sm">Red neuronal NARX para diagnóstico de fallas en motores trifásicos con <span class="text-emerald-400 font-bold">alta precisión</span> usando datos de corriente y vibración</p>
+                </div>
+            </div>
+
+            <!-- SLIDE 18: CAPÍTULO III - PORTADA -->
+            <div class="slide flex-col items-center justify-center h-full px-8 py-8 bg-gradient-to-br from-slate-800 via-emerald-900/30 to-slate-800 fade-in" data-slide="18">
+                <div class="text-center">
+                    <span class="text-7xl md:text-9xl font-black text-emerald-500/30">III</span>
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mt-4">CAPÍTULO III</h2>
+                    <div class="bg-gradient-to-r from-emerald-500 to-teal-600 h-1 w-24 mx-auto my-4 rounded-full"></div>
+                    <h3 class="text-xl md:text-2xl text-emerald-400 font-medium max-w-2xl">Beneficios, Limitaciones y Perspectivas Futuras</h3>
+                    <div class="mt-8 grid grid-cols-3 gap-4 max-w-lg mx-auto">
+                        <div class="glass rounded-lg p-3 text-center">
+                            <p class="text-2xl">✅</p>
+                            <p class="text-xs text-slate-400 mt-1">Beneficios</p>
+                        </div>
+                        <div class="glass rounded-lg p-3 text-center">
+                            <p class="text-2xl">⚠️</p>
+                            <p class="text-xs text-slate-400 mt-1">Limitaciones</p>
+                        </div>
+                        <div class="glass rounded-lg p-3 text-center">
+                            <p class="text-2xl">🚀</p>
+                            <p class="text-xs text-slate-400 mt-1">Futuro</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 19: 3.1 Mantenimiento Predictivo -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="19">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-emerald-600 text-white px-3 py-1 rounded-lg text-sm font-bold">III</span>
+                    <span class="text-emerald-400 font-mono">3.1</span>
+                    <h2 class="text-xl font-bold text-white">Mantenimiento Predictivo</h2>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+                    <div class="bg-red-500/10 rounded-xl p-4 border border-red-500/30 text-center">
+                        <span class="text-3xl">🔧</span>
+                        <h3 class="text-red-400 font-bold mt-2">Correctivo</h3>
+                        <p class="text-slate-400 text-xs mt-1">"Reparar cuando falla"</p>
+                        <p class="text-red-400 text-xs mt-2">❌ Paradas inesperadas</p>
+                    </div>
+                    <div class="bg-amber-500/10 rounded-xl p-4 border border-amber-500/30 text-center">
+                        <span class="text-3xl">📅</span>
+                        <h3 class="text-amber-400 font-bold mt-2">Preventivo</h3>
+                        <p class="text-slate-400 text-xs mt-1">"Cambiar por calendario"</p>
+                        <p class="text-amber-400 text-xs mt-2">⚠️ Puede ser innecesario</p>
+                    </div>
+                    <div class="bg-emerald-500/10 rounded-xl p-4 border border-emerald-500/30 text-center">
+                        <span class="text-3xl">🎯</span>
+                        <h3 class="text-emerald-400 font-bold mt-2">Predictivo</h3>
+                        <p class="text-slate-400 text-xs mt-1">"Intervenir cuando es necesario"</p>
+                        <p class="text-emerald-400 text-xs mt-2">✅ Basado en condición real</p>
+                    </div>
+                </div>
+                <div class="bg-gradient-to-r from-emerald-500/20 to-teal-500/10 rounded-xl p-4 border border-emerald-500/30 flex-1">
+                    <h3 class="text-emerald-400 font-bold mb-3">🎯 Objetivos del Mantenimiento Predictivo</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-400">✓</span>
+                            <span class="text-slate-300 text-sm">Minimizar paradas no programadas</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-400">✓</span>
+                            <span class="text-slate-300 text-sm">Reducir costos de mantenimiento</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-400">✓</span>
+                            <span class="text-slate-300 text-sm">Extender vida útil de equipos</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-emerald-400">✓</span>
+                            <span class="text-slate-300 text-sm">Optimizar inventario de repuestos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 20: 3.2 Beneficios Operativos -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="20">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-emerald-600 text-white px-3 py-1 rounded-lg text-sm font-bold">III</span>
+                    <span class="text-emerald-400 font-mono">3.2</span>
+                    <h2 class="text-xl font-bold text-white">Beneficios Operativos</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+                    <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-3xl">⏱️</span>
+                            <h3 class="text-cyan-400 font-bold">Reducción de Tiempos Muertos</h3>
+                        </div>
+                        <p class="text-slate-300 text-sm">Intervenciones planificadas en ventanas de bajo impacto productivo</p>
+                        <div class="mt-3 bg-cyan-500/10 rounded-lg p-2 border border-cyan-500/20">
+                            <p class="text-cyan-400 text-xs">📉 Hasta 50% menos paradas no programadas</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-3xl">📈</span>
+                            <h3 class="text-emerald-400 font-bold">Mayor Disponibilidad</h3>
+                        </div>
+                        <p class="text-slate-300 text-sm">Motores funcionando más tiempo sin fallas inesperadas</p>
+                        <div class="mt-3 bg-emerald-500/10 rounded-lg p-2 border border-emerald-500/20">
+                            <p class="text-emerald-400 text-xs">📈 Disponibilidad > 95%</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-3xl">🛡️</span>
+                            <h3 class="text-purple-400 font-bold">Mayor Seguridad</h3>
+                        </div>
+                        <p class="text-slate-300 text-sm">Evita fallas catastróficas que ponen en riesgo al personal</p>
+                        <div class="mt-3 bg-purple-500/10 rounded-lg p-2 border border-purple-500/20">
+                            <p class="text-purple-400 text-xs">🛡️ Prevención de accidentes</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-3xl">🔄</span>
+                            <h3 class="text-amber-400 font-bold">Continuidad de Producción</h3>
+                        </div>
+                        <p class="text-slate-300 text-sm">Procesos fluyen sin interrupciones sorpresivas</p>
+                        <div class="mt-3 bg-amber-500/10 rounded-lg p-2 border border-amber-500/20">
+                            <p class="text-amber-400 text-xs">🏭 Cumplimiento de entregas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 21: 3.3 Eficiencia Energética -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="21">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-emerald-600 text-white px-3 py-1 rounded-lg text-sm font-bold">III</span>
+                    <span class="text-emerald-400 font-mono">3.3</span>
+                    <h2 class="text-xl font-bold text-white">Impacto en Eficiencia Energética</h2>
+                </div>
+                <div class="bg-gradient-to-r from-green-500/20 to-emerald-500/10 rounded-xl p-5 border border-green-500/30 mb-4">
+                    <p class="text-slate-300 text-center">Un motor en <span class="text-green-400 font-bold">buen estado</span> consume menos energía que uno con fallas incipientes</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 flex-1">
+                    <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                        <h3 class="text-white font-bold mb-3">🔴 Motor con Problemas</h3>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="text-red-400">✗</span>
+                                <span class="text-slate-300">Desalineación → fricción extra</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="text-red-400">✗</span>
+                                <span class="text-slate-300">Rodamientos desgastados → mayor consumo</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="text-red-400">✗</span>
+                                <span class="text-slate-300">Desequilibrio → vibraciones = energía perdida</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
+                        <h3 class="text-white font-bold mb-3">🟢 Motor Optimizado con IA</h3>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="text-green-400">✓</span>
+                                <span class="text-slate-300">Detección temprana de degradación</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="text-green-400">✓</span>
+                                <span class="text-slate-300">Corrección antes de pérdida significativa</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <span class="text-green-400">✓</span>
+                                <span class="text-slate-300">Operación en punto óptimo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 bg-emerald-500/10 rounded-xl p-3 border border-emerald-500/30">
+                    <p class="text-emerald-400 text-sm text-center">🌱 Contribuye a metas de <strong>sostenibilidad</strong> y reducción de huella de carbono</p>
+                </div>
+            </div>
+
+            <!-- SLIDE 22: 3.4 Ventajas Económicas -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="22">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-emerald-600 text-white px-3 py-1 rounded-lg text-sm font-bold">III</span>
+                    <span class="text-emerald-400 font-mono">3.4</span>
+                    <h2 class="text-xl font-bold text-white">Reducción de Costos y Ventajas Económicas</h2>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                    <div class="bg-emerald-500/10 rounded-xl p-3 border border-emerald-500/30 text-center">
+                        <span class="text-2xl">💰</span>
+                        <p class="text-emerald-400 font-bold text-lg mt-1">-30%</p>
+                        <p class="text-slate-400 text-xs">Costos de mantenimiento</p>
+                    </div>
+                    <div class="bg-blue-500/10 rounded-xl p-3 border border-blue-500/30 text-center">
+                        <span class="text-2xl">🔧</span>
+                        <p class="text-blue-400 font-bold text-lg mt-1">-50%</p>
+                        <p class="text-slate-400 text-xs">Repuestos de emergencia</p>
+                    </div>
+                    <div class="bg-purple-500/10 rounded-xl p-3 border border-purple-500/30 text-center">
+                        <span class="text-2xl">⏱️</span>
+                        <p class="text-purple-400 font-bold text-lg mt-1">-45%</p>
+                        <p class="text-slate-400 text-xs">Tiempos muertos</p>
+                    </div>
+                    <div class="bg-amber-500/10 rounded-xl p-3 border border-amber-500/30 text-center">
+                        <span class="text-2xl">📈</span>
+                        <p class="text-amber-400 font-bold text-lg mt-1">ROI+</p>
+                        <p class="text-slate-400 text-xs">Retorno positivo</p>
+                    </div>
+                </div>
+                <div class="bg-slate-700/30 rounded-xl p-4 border border-slate-600 flex-1">
+                    <h3 class="text-white font-bold mb-3">📊 Comparación de Costos</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-red-400">Mantenimiento Correctivo</span>
+                                <span class="text-slate-400">$$$$$</span>
+                            </div>
+                            <div class="h-4 bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-red-500 rounded-full" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-amber-400">Mantenimiento Preventivo</span>
+                                <span class="text-slate-400">$$$</span>
+                            </div>
+                            <div class="h-4 bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-amber-500 rounded-full" style="width: 60%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="text-emerald-400">Mantenimiento Predictivo con IA</span>
+                                <span class="text-slate-400">$$</span>
+                            </div>
+                            <div class="h-4 bg-slate-700 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-500 rounded-full" style="width: 35%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 23: 3.5 Limitaciones -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="23">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-emerald-600 text-white px-3 py-1 rounded-lg text-sm font-bold">III</span>
+                    <span class="text-emerald-400 font-mono">3.5</span>
+                    <h2 class="text-xl font-bold text-white">Limitaciones y Desafíos</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1">
+                    <div class="bg-red-500/10 rounded-xl p-4 border border-red-500/30">
+                        <div class="text-center mb-3"><span class="text-3xl">🏗️</span></div>
+                        <h3 class="text-red-400 font-bold text-center mb-2">Infraestructura</h3>
+                        <ul class="text-slate-400 text-xs space-y-1">
+                            <li>• Costo inicial de sensores</li>
+                            <li>• Redes de comunicación</li>
+                            <li>• Almacenamiento de datos</li>
+                            <li>• Capacidad de cómputo</li>
+                        </ul>
+                    </div>
+                    <div class="bg-orange-500/10 rounded-xl p-4 border border-orange-500/30">
+                        <div class="text-center mb-3"><span class="text-3xl">🧠</span></div>
+                        <h3 class="text-orange-400 font-bold text-center mb-2">Complejidad de IA</h3>
+                        <ul class="text-slate-400 text-xs space-y-1">
+                            <li>• Requiere datos de entrenamiento</li>
+                            <li>• Etiquetado de fallas costoso</li>
+                            <li>• Modelos deben actualizarse</li>
+                            <li>• Riesgo de sobreajuste</li>
+                        </ul>
+                    </div>
+                    <div class="bg-purple-500/10 rounded-xl p-4 border border-purple-500/30">
+                        <div class="text-center mb-3"><span class="text-3xl">👥</span></div>
+                        <h3 class="text-purple-400 font-bold text-center mb-2">Barreras Organizacionales</h3>
+                        <ul class="text-slate-400 text-xs space-y-1">
+                            <li>• Capacitación del personal</li>
+                            <li>• Resistencia al cambio</li>
+                            <li>• Cultura tecnológica</li>
+                            <li>• Integración con sistemas</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-4 bg-amber-500/10 rounded-xl p-3 border border-amber-500/30">
+                    <p class="text-amber-400 text-sm text-center">💡 <strong>Clave:</strong> Implementación gradual, comenzando con equipos críticos y escalando progresivamente</p>
+                </div>
+            </div>
+
+            <!-- SLIDE 24: 3.6 Perspectivas Futuras -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="24">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="bg-emerald-600 text-white px-3 py-1 rounded-lg text-sm font-bold">III</span>
+                    <span class="text-emerald-400 font-mono">3.6</span>
+                    <h2 class="text-xl font-bold text-white">Perspectivas Futuras</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 flex-1">
+                    <div class="bg-gradient-to-b from-cyan-500/20 to-cyan-600/5 rounded-xl p-4 border border-cyan-500/30">
+                        <div class="text-center mb-3"><span class="text-3xl">🌐</span></div>
+                        <h3 class="text-cyan-400 font-bold text-center mb-2">Industria 4.0 e IIoT</h3>
+                        <p class="text-slate-400 text-xs text-center">Motores como "activos inteligentes" conectados a plataformas centralizadas</p>
+                        <div class="mt-3 flex justify-center gap-1">
+                            <span class="bg-cyan-500/20 text-cyan-400 text-xs px-2 py-1 rounded">Cloud</span>
+                            <span class="bg-cyan-500/20 text-cyan-400 text-xs px-2 py-1 rounded">Gemelos Digitales</span>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-b from-purple-500/20 to-purple-600/5 rounded-xl p-4 border border-purple-500/30">
+                        <div class="text-center mb-3"><span class="text-3xl">📍</span></div>
+                        <h3 class="text-purple-400 font-bold text-center mb-2">Edge Computing</h3>
+                        <p class="text-slate-400 text-xs text-center">IA embebida en el propio motor, procesamiento local en tiempo real</p>
+                        <div class="mt-3 flex justify-center gap-1">
+                            <span class="bg-purple-500/20 text-purple-400 text-xs px-2 py-1 rounded">Baja latencia</span>
+                            <span class="bg-purple-500/20 text-purple-400 text-xs px-2 py-1 rounded">Autónomo</span>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-b from-emerald-500/20 to-emerald-600/5 rounded-xl p-4 border border-emerald-500/30">
+                        <div class="text-center mb-3"><span class="text-3xl">🎯</span></div>
+                        <h3 class="text-emerald-400 font-bold text-center mb-2">Mant. Prescriptivo</h3>
+                        <p class="text-slate-400 text-xs text-center">No solo predice fallas, sino que recomienda acciones específicas</p>
+                        <div class="mt-3 flex justify-center gap-1">
+                            <span class="bg-emerald-500/20 text-emerald-400 text-xs px-2 py-1 rounded">Automatizado</span>
+                            <span class="bg-emerald-500/20 text-emerald-400 text-xs px-2 py-1 rounded">Proactivo</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 bg-slate-700/50 rounded-xl p-3 border border-slate-600">
+                    <p class="text-slate-300 text-sm text-center">🚀 <strong class="text-white">Visión:</strong> Mantenimiento completamente autónomo donde el sistema detecta, diagnostica y programa reparaciones sin intervención humana</p>
+                </div>
+            </div>
+
+            <!-- SLIDE 25: CONCLUSIONES -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in" data-slide="25">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white">Conclusiones</h2>
+                </div>
+                <div class="space-y-3 flex-1">
+                    <div class="bg-cyan-500/10 rounded-xl p-4 border border-cyan-500/30">
+                        <div class="flex items-start gap-3">
+                            <span class="text-cyan-400 font-bold text-lg">a.</span>
+                            <p class="text-slate-300 text-sm">La <span class="text-cyan-400 font-semibold">mecatrónica</span> integra mecánica, electrónica, control e informática para crear sistemas inteligentes. Los motores trifásicos son el principal medio de accionamiento industrial.</p>
+                        </div>
+                    </div>
+                    <div class="bg-purple-500/10 rounded-xl p-4 border border-purple-500/30">
+                        <div class="flex items-start gap-3">
+                            <span class="text-purple-400 font-bold text-lg">b.</span>
+                            <p class="text-slate-300 text-sm">Las fallas eléctricas y mecánicas pueden detectarse tempranamente mediante <span class="text-purple-400 font-semibold">IA</span>: SVM, redes neuronales y deep learning superan a métodos tradicionales.</p>
+                        </div>
+                    </div>
+                    <div class="bg-emerald-500/10 rounded-xl p-4 border border-emerald-500/30">
+                        <div class="flex items-start gap-3">
+                            <span class="text-emerald-400 font-bold text-lg">c.</span>
+                            <p class="text-slate-300 text-sm">Los sistemas mecatrónicos con IA ofrecen <span class="text-emerald-400 font-semibold">beneficios operativos y económicos</span> significativos, aunque requieren inversión inicial y adaptación organizacional.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 bg-gradient-to-r from-slate-700/50 to-amber-900/30 rounded-xl p-4 border border-amber-500/20">
+                    <p class="text-white text-center font-medium">💡 La combinación de <span class="text-cyan-400">mecatrónica</span> e <span class="text-purple-400">inteligencia artificial</span> representa el futuro del mantenimiento industrial inteligente</p>
+                </div>
+            </div>
+
+            <!-- SLIDE 26: REFERENCIAS -->
+            <div class="slide flex-col h-full px-8 py-6 bg-slate-800 fade-in overflow-auto" data-slide="26">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 bg-gradient-to-br from-slate-500 to-slate-600 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white">Referencias Bibliográficas</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 overflow-auto">
+                    <div class="bg-slate-700/30 rounded-xl p-4 border border-slate-600">
+                        <h3 class="text-cyan-400 font-bold mb-2 text-sm">📚 Libros de Referencia</h3>
+                        <ul class="text-slate-400 text-xs space-y-1">
+                            <li>• Bolton, W. (2016). <em>Mechatronics</em>. Pearson.</li>
+                            <li>• Chapman, S. J. (2012). <em>Electric Machinery Fundamentals</em>. McGraw-Hill.</li>
+                            <li>• Fitzgerald et al. (2014). <em>Electric Machinery</em>. McGraw-Hill.</li>
+                            <li>• Bishop, R. H. (2008). <em>The Mechatronics Handbook</em>. CRC Press.</li>
+                            <li>• Mobley, R. K. (2002). <em>Predictive Maintenance</em>. Butterworth.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-700/30 rounded-xl p-4 border border-slate-600">
+                        <h3 class="text-purple-400 font-bold mb-2 text-sm">📄 Artículos Científicos</h3>
+                        <ul class="text-slate-400 text-xs space-y-1">
+                            <li>• Araújo et al. (2024). Red neuronal NARX para diagnóstico.</li>
+                            <li>• Benbouzid (2000). MCSA para detección de fallas. IEEE.</li>
+                            <li>• Nandi et al. (2005). Monitoreo de condición. IEEE.</li>
+                            <li>• Widodo & Yang (2007). SVM en diagnóstico.</li>
+                            <li>• Li et al. (2020). Deep learning en maquinaria rotativa.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-3 bg-slate-700/50 rounded-xl p-3 border border-slate-600">
+                    <p class="text-slate-400 text-xs text-center">Formato: APA 7ma Edición • Todas las referencias verificables</p>
+                </div>
+            </div>
+
+            <!-- SLIDE 27: CIERRE -->
+            <div class="slide flex-col items-center justify-center h-full px-8 py-8 gradient-bg fade-in" data-slide="27">
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-gradient-to-br from-emerald-400 to-cyan-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg shadow-emerald-500/30">
+                        <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">¡Gracias por su atención!</h2>
+                    <div class="bg-gradient-to-r from-cyan-500 to-emerald-600 h-1 w-32 mx-auto mb-6 rounded-full"></div>
+                    <p class="text-2xl text-slate-300 mb-8">¿Preguntas?</p>
+                    
+                    <div class="glass rounded-xl p-6 max-w-md mx-auto">
+                        <p class="text-slate-400 text-sm mb-3">Resumen de la Monografía</p>
+                        <div class="flex items-center justify-center gap-3">
+                            <div class="text-center">
+                                <span class="text-2xl">⚙️</span>
+                                <p class="text-xs text-slate-400 mt-1">Mecatrónica</p>
+                            </div>
+                            <span class="text-slate-500 text-xl">+</span>
+                            <div class="text-center">
+                                <span class="text-2xl">🧠</span>
+                                <p class="text-xs text-slate-400 mt-1">IA</p>
+                            </div>
+                            <span class="text-slate-500 text-xl">=</span>
+                            <div class="text-center">
+                                <span class="text-2xl">🎯</span>
+                                <p class="text-xs text-slate-400 mt-1">Detección Temprana</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 text-slate-500 text-sm">
+                        <p>Cruz Huaman, Marco • Roque Pucutay, Miguel</p>
+                        <p>UPAO • 2025</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer Navigation -->
+    <footer class="bg-slate-800/80 backdrop-blur-sm px-6 py-4 flex items-center justify-between border-t border-slate-700">
+        <button onclick="prevSlide()" id="prevBtn" class="flex items-center gap-2 px-5 py-2 rounded-xl font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            <span class="hidden sm:inline">Anterior</span>
+        </button>
+        
+        <div class="hidden md:flex items-center gap-2 text-slate-500 text-sm">
+            <span>Usa las flechas ← → para navegar</span>
+        </div>
+
+        <button onclick="nextSlide()" id="nextBtn" class="flex items-center gap-2 px-5 py-2 rounded-xl font-semibold bg-gradient-to-r from-cyan-600 to-blue-600 text-white hover:from-cyan-500 hover:to-blue-500 transition-all">
+            <span class="hidden sm:inline">Siguiente</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+        </button>
+    </footer>
+
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 28;
+
+        function updateSlide() {
+            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
+            const activeSlide = document.querySelector(`[data-slide="${currentSlide}"]`);
+            if (activeSlide) activeSlide.classList.add('active');
+
+            document.getElementById('counter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+            const dotsContainer = document.getElementById('dots');
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('button');
+                dot.className = `w-1.5 h-1.5 rounded-full transition-all ${i === currentSlide ? 'bg-cyan-400 w-3' : 'bg-slate-600 hover:bg-slate-500'}`;
+                dot.onclick = () => goToSlide(i);
+                dotsContainer.appendChild(dot);
+            }
+
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            prevBtn.style.opacity = currentSlide === 0 ? '0.5' : '1';
+            nextBtn.style.opacity = currentSlide === totalSlides - 1 ? '0.5' : '1';
+        }
+
+        function nextSlide() { if (currentSlide < totalSlides - 1) { currentSlide++; updateSlide(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; updateSlide(); } }
+        function goToSlide(index) { currentSlide = index; updateSlide(); }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+        });
+
+        updateSlide();
+    </script>
+</body>
+</html>
